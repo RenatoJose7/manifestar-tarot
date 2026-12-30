@@ -1,67 +1,63 @@
-# Manifestar Tarot — Aplicação web Full Stack
+# Manifestar Tarot
 
-**Plataforma web para apresentação e contratação de serviços de leitura, com autenticação, agendamentos e gerenciamento de pedidos.**
+Site para escolher uma leitura de tarot, preencher as informações que ela exige e reservar um horário. Antes de enviar o pedido, a pessoa pode revisar o formato, o agendamento e o valor com desconto.
 
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
-[![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=black)](https://supabase.com/)
+> **Pedidos em modo de teste.** A API valida os campos e devolve um resumo com o estado `teste_sem_pagamento_real`. O [código atual](backend/src/controllers/pedidos.controller.js) não grava esse pedido no banco nem efetua uma cobrança.
 
-## Sobre
+## O que já funciona
 
-O projeto digitaliza etapas de apresentação de serviços, cadastro, agendamento e contratação, mantendo frontend e backend organizados em módulos separados.
+- Catálogo com detalhes de cada leitura e campos específicos para o formulário.
+- Cadastro e login pelo Supabase.
+- Consulta de disponibilidade e pré-reserva de horário pela API.
+- Validação de cupom e envio do pedido com os dados do atendimento e o consentimento.
 
-## Recursos no código
+## Como é feito
 
-- Apresentação de serviços e leituras.
-- Cadastro e autenticação via Supabase no frontend.
-- Agendamento e formulários de atendimento.
-- Resumo de pedido, cálculo de totais e cupons.
-- Rotas Express para leituras, agendamentos, pedidos e cupons.
-- Páginas e scripts de administração.
+| Parte | Tecnologia |
+|---|---|
+| Páginas e formulários | HTML, CSS e JavaScript em [frontend](frontend) |
+| API | Node.js e Express em [backend/src](backend/src) |
+| Conta e perfil | Supabase Auth e PostgreSQL, com [migrações](supabase/migrations) |
 
-> Os recursos dependentes de serviços externos exigem configuração adequada. A presença no código não significa que estejam ativos em um ambiente público.
+O [servidor](backend/src/server.js) separa a consulta ao catálogo da criação do pedido. Com o identificador de uma leitura, é possível consultar os campos exigidos antes de preencher o formulário.
 
-## Arquitetura
+| Rota | Para que serve |
+|---|---|
+| `GET /leituras` | Lista as leituras disponíveis |
+| `GET /leituras/:id/campos` | Informa o que perguntar para uma leitura específica |
+| `GET /agendamentos/disponibilidade` | Consulta horários |
+| `POST /agendamentos/pre-reserva` | Solicita uma reserva temporária |
+| `POST /cupons/validar` | Verifica um cupom |
+| `POST /pedidos` | Valida os dados e devolve o pedido de teste |
 
-```text
-manifestar-tarot/
-├── frontend/
-│   ├── index.html
-│   ├── components/
-│   ├── css/
-│   ├── js/
-│   └── pages/
-├── backend/
-│   ├── src/
-│   │   ├── controllers/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   └── server.js
-│   └── package.json
-├── supabase/
-└── docs/
-```
+## Rodar
 
-## API
-
-O servidor Express registra os endpoints base `/leituras`, `/agendamentos`, `/pedidos` e `/cupons`.
-
-## Executar localmente
-
-Na pasta `backend/`:
+Use Node.js, npm e Python 3. No primeiro terminal, a partir da raiz, inicie a API.
 
 ```bash
-npm install
+cd backend
+npm ci
 npm run dev
 ```
 
-O servidor escuta a porta **3000**. Sirva a pasta `frontend/` com um servidor HTTP estático. Integrações de autenticação e serviços externos exigem suas próprias configurações.
+Em outro terminal, também na raiz, sirva apenas a pasta do site.
 
-## Habilidades demonstradas
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory frontend
+```
 
-Arquitetura de aplicação web, desenvolvimento de API com Express, integração com autenticação, JavaScript no frontend e implementação de regras de negócio.
+Abra <http://127.0.0.1:8000>. Para testar o cadastro, confira a [configuração do cliente](frontend/js/supabase-config.js) e use um projeto de teste do Supabase com as migrações aplicadas.
 
----
+## Conferir
 
-**[Renato José](https://github.com/RenatoJose7)** · **[Mireva Design & Sistemas](https://mirevadesign.com.br/)**
+```bash
+curl http://localhost:3000/
+curl http://localhost:3000/leituras
+curl -i -X POST http://localhost:3000/pedidos -H 'Content-Type: application/json' -d '{}'
+```
+
+A primeira chamada deve responder `API funcionando`. A segunda deve listar o catálogo. A última envia um pedido vazio de propósito e deve retornar `400` com a indicação dos campos obrigatórios.
+
+As próximas etapas estão no [plano de ação](docs/plano-acao.md).
+
+[Renato José](https://github.com/RenatoJose7) · [Mireva Design & Sistemas](https://mirevadesign.com.br/)
